@@ -1,34 +1,43 @@
 # Manuscript plan
 
 ## Provisional title
-**Leakage-Aware and Resource-Efficient Intrusion Detection for UAV Networks**
+**Duplicate-Aware Evaluation of UAV Network Intrusion Detection: Quantifying Identifier Leakage and Resource-Efficient Baseline Performance**
 
-This title must be refined after a verified literature review and dataset audit.
+The final title must reflect the actual completed results. This is an empirical evaluation paper, not a claim to have invented a universally superior IDS architecture.
 
-## Planned contributions (not yet established)
-1. Documented audit of leakage, duplicates and partition independence for a selected UAV network intrusion dataset.
-2. Reproducible evaluation protocol preventing preprocessing/resampling leakage.
-3. Comparison of compact models and established baselines under common splits.
-4. Resource-cost analysis with model size and hardware-qualified latency.
-5. Evidence-based discussion of dataset limitations and limits of real-UAV edge claims.
+## Research questions
+- RQ1: How strongly does the FlowID field act as a label shortcut under a conventional row-level split?
+- RQ2: How much overlap of identical predictor signatures occurs across conventional train/test partitions, and how does group isolation change evaluation?
+- RQ3: How do compact classical ML baselines compare under row-level, duplicate-group-held-out and post-ID de-duplicated protocols?
+- RQ4: What trade-offs appear between macro-F1, per-class detection, fitting time, inference latency and serialized model size?
 
-Only implemented and experimentally supported contributions may be claimed.
+## Planned contributions (claims contingent on evidence)
+1. A reproducible audit of identifier fields, duplicate rows and feature-signature collisions in UAVIDS-2025.
+2. A three-protocol evaluation comparing conventional row split, feature-signature group isolation, and de-duplication after removing FlowID.
+3. A resource-aware benchmark of compact classical models using consistent evaluation partitions.
+4. A careful discussion of what results on a simulation-generated dataset do and do not establish.
 
 ## Outline
-1. Introduction
-2. Related work
-3. Dataset provenance and threat model
-4. Leakage audit and experimental protocol
-5. Lightweight detection approach
-6. Experimental setup and baselines
-7. Predictive results and per-class analysis
-8. Resource-efficiency measurements
-9. Ablation/generalization tests where supported
-10. Limitations and reproducibility
-11. Conclusion
+1. Introduction and motivation
+2. Related work and evaluation gap
+3. Dataset provenance and feature audit
+4. Leakage and duplicate-aware split protocols
+5. Models and computational measurement
+6. Experimental setup
+7. Results and analysis
+8. Threats to validity and limitations
+9. Conclusion
 
-## Planned tables and figures
-Dataset/data provenance; leakage audit; split design; per-class scores; confusion matrices; baseline comparison; F1-cost trade-off; ablations and uncertainty intervals. Never fill these with invented measurements.
+## Tables and figures
+- Dataset schema, class frequencies and identifier/constant-column audit.
+- Duplicate and predictor-signature overlap audit.
+- Protocol-by-protocol model metrics.
+- Per-class precision, recall and F1.
+- Confusion matrices.
+- Model size and inference-latency comparison.
+- FlowID-only leakage diagnostic, clearly separated from valid model comparison.
 
-## Submission checklist
-Verify current INDIACom template, page limits, deadlines, originality and author instructions from official sources. Confirm publication/indexing conditions with organisers. Add author/affiliation/funding statements only after author confirmation.
+Do not write values into any table until generated from the experiment artefacts. Report the exact CSV SHA-256, Python and library versions, seed and runner hardware. CI latency is a reproducibility reference, not a real-UAV edge benchmark.
+
+## Publication checklist
+Verify the official INDIACom 2027 author template, track selection, page limits and submission steps. Confirm special-session paper routing with the organisers. Obtain author confirmation for names, affiliations, contributions, conflicts and funding. Confirm the current IEEE technical sponsorship / publication conditions; do not promise indexing.

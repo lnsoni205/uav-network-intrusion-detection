@@ -28,7 +28,7 @@ from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
-from scipy.stats import wilcoxon
+from scipy.stats import t as student_t
 
 DATA_URL = "https://zenodo.org/records/15336998/files/UAVIDS-2025.csv?download=1"
 DATASET_DOI = "10.5281/zenodo.15336998"
@@ -41,7 +41,7 @@ FEATURES = [
     "MeanPacketSize", "PacketDropRate", "AverageHopCount",
 ]
 SEED = 42
-SEEDS = [11, 21, 31, 42, 52, 63, 73, 84, 95, 106]
+SEEDS = [11, 21, 31, 42, 52]
 
 
 def download_dataset(path: Path) -> str:
@@ -165,6 +165,32 @@ def make_splits(df: pd.DataFrame, seed: int = SEED):
     ]
 
 
+def make_5x2_splits(df: pd.DataFrame, seed: int):
+    """Five-by-two CV partitions for the three evaluation protocols."""
+    from sklearn.model_selection import StratifiedKFold
+    splits = []
+    y = df[TARGET]
+    row_cv = StratifiedKFold(n_splits=2, shuffle=True, random_state=seed)
+    for fold, (train_idx, test_idx) in enumerate(row_cv.split(df[FEATURES], y), start=1):
+        splits.append(("row_stratified_5x2cv", df, train_idx, test_idx, False, fold))
+
+    groups = feature_signature_groups(df).to_numpy()
+    group_cv = StratifiedGroupKFold(n_splits=2, shuffle=True, random_state=seed)
+    for fold, (train_idx, test_idx) in enumerate(
+        group_cv.split(np.zeros(len(df)), y, groups), start=1
+    ):
+        splits.append(("predictor_group_heldout_5x2cv", df, train_idx, test_idx, True, fold))
+
+    dedup = df.drop_duplicates(subset=[c for c in df.columns if c != "FlowID"], keep="first")
+    dedup_y = dedup[TARGET]
+    dedup_cv = StratifiedKFold(n_splits=2, shuffle=True, random_state=seed)
+    for fold, (train_idx, test_idx) in enumerate(
+        dedup_cv.split(dedup[FEATURES], dedup_y), start=1
+    ):
+        splits.append(("deduplicated_5x2cv", dedup, train_idx, test_idx, False, fold))
+    return splits
+
+
 def evaluate_model(name: str, model, X_train, X_test, y_train, y_test, out_dir: Path, protocol: str, seed: int = SEED, save_artifacts: bool = True):
     start = time.perf_counter()
     model.fit(X_train, y_train)
@@ -231,42 +257,64 @@ def holm_adjust(p_values):
 
 
 def statistical_analysis(frame: pd.DataFrame) -> dict:
-    protocols = ["row_stratified", "duplicate_group_heldout", "deduplicated_stratified"]
+    """Dietterich 5x2cv paired t-tests: HGB vs each comparator within each protocol."""
+    protocols = [
+        "row_stratified_5x2cv",
+        "predictor_group_heldout_5x2cv",
+        "deduplicated_5x2cv",
+    ]
+    models = sorted(frame["model"].unique())
+    reference = "HistGradientBoosting"
     comparisons, raw_p = [], []
-    for model in sorted(frame["model"].unique()):
-        subset = frame[frame["model"] == model]
-        for i, left in enumerate(protocols):
-            for right in protocols[i + 1:]:
-                a = subset[subset.protocol == left].set_index("seed")["macro_f1"]
-                b = subset[subset.protocol == right].set_index("seed")["macro_f1"]
-                paired = pd.concat([a, b], axis=1, join="inner").dropna()
-                diffs = paired.iloc[:, 0].to_numpy() - paired.iloc[:, 1].to_numpy()
-                if len(diffs) >= 2 and not np.allclose(diffs, 0):
-                    test = wilcoxon(paired.iloc[:, 0], paired.iloc[:, 1],
-                                    alternative="two-sided", method="auto")
-                    stat, pval = float(test.statistic), float(test.pvalue)
-                else:
-                    stat, pval = 0.0, 1.0
-                comparisons.append({
-                    "model": model, "protocol_a": left, "protocol_b": right,
-                    "n_paired_seeds": int(len(diffs)),
-                    "mean_difference_a_minus_b": float(np.mean(diffs)),
-                    "median_difference_a_minus_b": float(np.median(diffs)),
-                    "wilcoxon_statistic": stat, "p_value_raw": pval,
-                })
-                raw_p.append(pval)
+    for protocol in protocols:
+        subset = frame[frame["protocol"] == protocol]
+        for comparator in [m for m in models if m != reference]:
+            diffs_fold1, diffs_fold2 = [], []
+            for repeat in sorted(subset["repeat"].unique()):
+                a = subset[(subset.model == reference) & (subset.repeat == repeat)].set_index("fold")
+                b = subset[(subset.model == comparator) & (subset.repeat == repeat)].set_index("fold")
+                # Error-rate difference: reference model minus comparator.
+                d1 = (1.0 - float(a.loc[1, "accuracy"])) - (1.0 - float(b.loc[1, "accuracy"]))
+                d2 = (1.0 - float(a.loc[2, "accuracy"])) - (1.0 - float(b.loc[2, "accuracy"]))
+                diffs_fold1.append(d1)
+                diffs_fold2.append(d2)
+            d1 = np.asarray(diffs_fold1, dtype=float)
+            d2 = np.asarray(diffs_fold2, dtype=float)
+            numerator = float(np.mean(d1))
+            denominator = float(np.sqrt(np.mean((d1 - d2) ** 2) / len(d1)))
+            if denominator == 0:
+                t_stat, p_value = (0.0, 1.0) if numerator == 0 else (float(np.sign(numerator) * np.inf), 0.0)
+            else:
+                t_stat = numerator / denominator
+                p_value = float(2.0 * student_t.sf(abs(t_stat), df=5))
+            comparisons.append({
+                "protocol": protocol,
+                "reference_model": reference,
+                "comparator_model": comparator,
+                "n_repetitions": int(len(d1)),
+                "test": "Dietterich 5x2cv paired t-test on classification error",
+                "mean_error_difference_reference_minus_comparator": numerator,
+                "t_statistic": float(t_stat),
+                "degrees_of_freedom": 5,
+                "p_value_raw": p_value,
+            })
+            raw_p.append(p_value)
     adjusted = holm_adjust(raw_p)
     for item, p_adj in zip(comparisons, adjusted):
         item["p_value_holm"] = float(p_adj)
         item["significant_holm_0_05"] = bool(p_adj < 0.05)
     return {
-        "method": "paired two-sided Wilcoxon signed-rank across matched random seeds",
-        "multiple_comparison_correction": "Holm-Bonferroni across all model × protocol-pair tests",
-        "alpha": 0.05, "comparisons": comparisons,
+        "method": "Dietterich 5x2cv paired t-test",
+        "reference_classifier": reference,
+        "outcome": "classification error (1 - accuracy)",
+        "multiple_comparison_correction": "Holm-Bonferroni across 12 within-protocol classifier comparisons",
+        "alpha": 0.05,
+        "comparisons": comparisons,
         "interpretation_warning": (
-            "Exploratory resampling comparisons on one benchmark. Seed-specific test sets "
-            "overlap and are not independent datasets; p-values are not confirmatory "
-            "population-level evidence. Scenario-level or external validation is needed."
+            "The 5x2cv test compares classifiers on matched folds within each protocol. "
+            "It does not test whether the three evaluation protocols are equivalent. "
+            "Cross-protocol score differences are descriptive. All results remain limited "
+            "to this one benchmark and do not establish independent scenario or real-flight generalization."
         ),
     }
 
@@ -284,22 +332,25 @@ def main():
     (args.output / "dataset_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
     records = []
-    for seed in SEEDS:
-        for protocol, part, train_idx, test_idx, grouped in make_splits(df, seed):
+    for repeat, seed in enumerate(SEEDS, start=1):
+        for protocol, part, train_idx, test_idx, grouped, fold in make_5x2_splits(df, seed):
             X_train, X_test = part.iloc[train_idx][FEATURES], part.iloc[test_idx][FEATURES]
             y_train, y_test = part.iloc[train_idx][TARGET], part.iloc[test_idx][TARGET]
             for model_name, model in build_models(seed).items():
                 result = evaluate_model(
                     model_name, model, X_train, X_test, y_train, y_test,
-                    args.output, protocol, seed, save_artifacts=(seed == SEED)
+                    args.output, protocol, seed,
+                    save_artifacts=(seed == SEED and fold == 1)
                 )
+                result["repeat"] = repeat
+                result["fold"] = fold
                 if grouped:
                     train_groups = set(feature_signature_groups(part.iloc[train_idx]).tolist())
                     test_groups = set(feature_signature_groups(part.iloc[test_idx]).tolist())
                     result["predictor_signature_overlap"] = len(train_groups.intersection(test_groups))
                 records.append(result)
 
-    # FlowID-only diagnostic repeated over the same seeds; never an operational baseline.
+    # FlowID-only shortcut diagnostic over five repeat seeds (one stratified 80:20 split per seed).
     leakage_records = []
     for seed in SEEDS:
         f_train, f_test = train_test_split(
@@ -331,7 +382,7 @@ def main():
     (args.output / "statistical_analysis.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     (args.output / "flowid_leakage_probe.json").write_text(json.dumps({
         "purpose": "diagnostic_only_not_valid_model", "feature": "FlowID",
-        "n_seeds": len(SEEDS), "seed_results": leakage_records,
+        "n_repeats": len(SEEDS), "seed_results": leakage_records,
         "accuracy_mean": float(np.mean([x["accuracy"] for x in leakage_records])),
         "accuracy_sd": float(np.std([x["accuracy"] for x in leakage_records], ddof=1)),
         "macro_f1_mean": float(np.mean([x["macro_f1"] for x in leakage_records])),
@@ -343,9 +394,9 @@ def main():
         "python": sys.version, "platform": platform.platform(),
         "scikit_learn": sklearn.__version__, "pandas": pd.__version__,
         "numpy": np.__version__, "scipy": __import__("scipy").__version__,
-        "seeds": SEEDS, "n_seeds": len(SEEDS), "protocols": 3,
-        "classifiers": 5, "total_model_fits": len(records),
-        "statistical_test": "paired Wilcoxon signed-rank with Holm-Bonferroni correction",
+        "seeds": SEEDS, "n_repeats": len(SEEDS), "folds_per_repeat": 2,
+        "protocols": 3, "classifiers": 5, "total_model_fits": len(records),
+        "statistical_test": "Dietterich 5x2cv paired t-test with Holm-Bonferroni correction",
     }
     (args.output / "environment.json").write_text(json.dumps(environment, indent=2), encoding="utf-8")
     print(json.dumps({

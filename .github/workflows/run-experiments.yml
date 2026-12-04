@@ -16,6 +16,10 @@ on:
       - ".github/workflows/run-experiments.yml"
   workflow_dispatch:
 
+concurrency:
+  group: uavids-research-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

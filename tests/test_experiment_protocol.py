@@ -12,6 +12,7 @@ from src.run_experiments import (
     feature_signature_groups,
     load_and_validate,
     make_splits,
+    statistical_analysis,
 )
 
 
@@ -96,3 +97,36 @@ def test_grouped_split_has_no_operational_predictor_overlap():
     train = set(feature_signature_groups(part.iloc[train_idx]))
     test = set(feature_signature_groups(part.iloc[test_idx]))
     assert train.isdisjoint(test)
+
+
+def test_make_splits_accepts_distinct_reproducible_seeds():
+    frame = tiny_frame()
+    first = make_splits(frame, seed=11)
+    second = make_splits(frame, seed=21)
+    assert len(first) == len(second) == 3
+    # Each generated grouped partition must preserve the no-overlap invariant.
+    for split in (first[1], second[1]):
+        _, part, train_idx, test_idx, grouped = split
+        assert grouped is True
+        assert set(feature_signature_groups(part.iloc[train_idx])).isdisjoint(
+            set(feature_signature_groups(part.iloc[test_idx]))
+        )
+
+
+def test_statistical_analysis_reports_paired_tests_and_holm_adjustment():
+    rows = []
+    for seed in range(10):
+        for protocol, offset in [
+            ("row_stratified", 0.02),
+            ("duplicate_group_heldout", 0.01),
+            ("deduplicated_stratified", 0.00),
+        ]:
+            rows.append({
+                "seed": seed, "protocol": protocol, "model": "ClassifierA",
+                "macro_f1": 0.80 + seed * 0.001 + offset,
+            })
+    result = statistical_analysis(pd.DataFrame(rows))
+    assert result["multiple_comparison_correction"].startswith("Holm-Bonferroni")
+    assert len(result["comparisons"]) == 3
+    assert all(x["n_paired_seeds"] == 10 for x in result["comparisons"])
+    assert all("p_value_holm" in x for x in result["comparisons"])

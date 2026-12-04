@@ -68,14 +68,20 @@ def load_and_validate(path: Path) -> pd.DataFrame:
     return df
 
 
-def row_signature_groups(df: pd.DataFrame) -> pd.Series:
-    # Include target, exclude only FlowID. This groups repeated feature/label records.
+def duplicate_signature_groups(df: pd.DataFrame) -> pd.Series:
+    # Exact duplicate records, ignoring the unique FlowID but retaining the label.
     signature = df.drop(columns=["FlowID"])
     return pd.util.hash_pandas_object(signature, index=False).astype("uint64")
 
 
+def feature_signature_groups(df: pd.DataFrame) -> pd.Series:
+    # Keep identical predictor vectors together even if labels conflict.
+    signature = df.drop(columns=["FlowID", TARGET])
+    return pd.util.hash_pandas_object(signature, index=False).astype("uint64")
+
+
 def dataset_audit(df: pd.DataFrame, sha256: str) -> dict:
-    groups = row_signature_groups(df)
+    groups = duplicate_signature_groups(df)
     labels = df[TARGET].value_counts(dropna=False).to_dict()
     class_runs = int((df[TARGET].ne(df[TARGET].shift())).sum())
     feature_cardinality = {c: int(df[c].nunique(dropna=False)) for c in df.columns}
@@ -92,6 +98,11 @@ def dataset_audit(df: pd.DataFrame, sha256: str) -> dict:
         "class_run_count_in_file_order": class_runs,
         "exact_duplicate_rows_ignoring_FlowID": int(duplicate_mask.sum()),
         "unique_feature_label_signatures_ignoring_FlowID": int(groups.nunique()),
+        "unique_predictor_signatures_ignoring_FlowID_and_label": int(feature_signature_groups(df).nunique()),
+        "conflicting_predictor_signatures_with_multiple_labels": int(
+            df.assign(_signature=feature_signature_groups(df).to_numpy())
+              .groupby("_signature")[TARGET].nunique().gt(1).sum()
+        ),
         "feature_unique_counts": feature_cardinality,
         "constant_columns": [c for c, n in feature_cardinality.items() if n == 1],
         "identifier_columns_excluded_from_models": ID_COLUMNS,
@@ -133,7 +144,7 @@ def make_splits(df: pd.DataFrame):
         idx, test_size=0.20, random_state=SEED, stratify=y
     )
 
-    groups = row_signature_groups(df).to_numpy()
+    groups = feature_signature_groups(df).to_numpy()
     cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
     grouped_train, grouped_test = next(cv.split(np.zeros(len(df)), y, groups))
 
@@ -227,8 +238,8 @@ def main():
                 model_name, model, X_train, X_test, y_train, y_test, args.output, protocol
             )
             if grouped:
-                train_groups = set(row_signature_groups(part.iloc[train_idx]).tolist())
-                test_groups = set(row_signature_groups(part.iloc[test_idx]).tolist())
+                train_groups = set(feature_signature_groups(part.iloc[train_idx]).tolist())
+                test_groups = set(feature_signature_groups(part.iloc[test_idx]).tolist())
                 result["duplicate_group_overlap"] = len(train_groups.intersection(test_groups))
             records.append(result)
 

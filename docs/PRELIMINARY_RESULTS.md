@@ -1,6 +1,6 @@
 # Preliminary experiment results and interpretation
 
-## Provenance
+> **Superseded for final manuscript use:** this first run grouped rows using all non-FlowID columns. A code review found that this did not exactly match the 16 operational model predictors. The grouping implementation has since been corrected to hash only the 16 model inputs. The corrected experiment is running; replace all group-held-out results below with the corrected run before manuscript submission. Dataset audit and non-grouped protocol metrics remain useful as preliminary checks, but should also be regenerated from the corrected revision for a single consistent provenance record.\n\n## Provenance
 - Workflow: GitHub Actions, run #1 (successful), experiment job completed 2026-12-04.
 - Code revision: `a5b739e444e6ffbd6501aaec8a5933f31395c512`.
 - Dataset: UAVIDS-2025, DOI 10.5281/zenodo.15336998.

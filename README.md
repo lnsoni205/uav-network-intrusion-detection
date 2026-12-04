@@ -14,7 +14,7 @@ How much do identifier-based shortcuts and repeated feature records influence co
 - [x] Three evaluation protocols implemented
 - [x] Unit tests for signature grouping, deduplication and schema validation
 - [x] Predictor grouping corrected to use exactly the 16 operational model features
-- [x] Ten-seed repeated evaluation and paired statistical analysis implemented (150 fits planned per complete run)
+- [x] Five repetitions of two-fold cross-validation (5×2 CV) and paired significance tests implemented (150 fits per complete run)
 - [x] Holm-Bonferroni correction and explicit resampling-dependence caveat added
 - [x] `CITATION.cff` added for future Zenodo software archival
 - [x] CI quality gate passed

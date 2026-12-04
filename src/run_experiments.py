@@ -283,7 +283,7 @@ def statistical_analysis(frame: pd.DataFrame) -> dict:
             numerator = float(np.mean(d1))
             denominator = float(np.sqrt(np.mean((d1 - d2) ** 2) / len(d1)))
             if denominator == 0:
-                t_stat, p_value = (0.0, 1.0) if numerator == 0 else (float(np.sign(numerator) * np.inf), 0.0)
+                t_stat, p_value = (0.0, 1.0) if numerator == 0 else (float(np.sign(numerator) * 1.0e12), 0.0)
             else:
                 t_stat = numerator / denominator
                 p_value = float(2.0 * student_t.sf(abs(t_stat), df=5))

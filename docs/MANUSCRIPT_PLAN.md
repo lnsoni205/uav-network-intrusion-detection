@@ -1,43 +1,42 @@
-# Manuscript plan
+# Six-page manuscript plan
 
-## Provisional title
-**Duplicate-Aware Evaluation of UAV Network Intrusion Detection: Quantifying Identifier Leakage and Resource-Efficient Baseline Performance**
+## Mandatory submission constraints
+- Target length: no more than six pages in the final publisher/conference template, including figures, tables and references unless the venue explicitly states otherwise.
+- References: at least 30 verified scholarly sources; target 30–35 high-relevance references.
+- Template: use the exact official template and page-count rules of the selected venue. IEEE two-column format is a working layout only until a venue is selected.
+- No fabricated citations, DOIs, metrics, datasets, hardware tests or author contributions.
 
-The final title must reflect the actual completed results. This is an empirical evaluation paper, not a claim to have invented a universally superior IDS architecture.
+## Working title
+Duplicate-Aware Evaluation of Machine-Learning Baselines for UAV Network Intrusion Detection
 
-## Research questions
-- RQ1: How strongly does the FlowID field act as a label shortcut under a conventional row-level split?
-- RQ2: How much overlap of identical predictor signatures occurs across conventional train/test partitions, and how does group isolation change evaluation?
-- RQ3: How do compact classical ML baselines compare under row-level, duplicate-group-held-out and post-ID de-duplicated protocols?
-- RQ4: What trade-offs appear between macro-F1, per-class detection, fitting time, inference latency and serialized model size?
+## Proposed six-page allocation
+| Section | Target space |
+|---|---:|
+| Title, abstract, keywords | 0.35 page |
+| 1. Introduction and contributions | 0.65 page |
+| 2. Related work | 0.65 page |
+| 3. Dataset and leakage audit | 0.75 page |
+| 4. Evaluation methodology | 1.00 page |
+| 5. Results and discussion | 1.25 pages |
+| 6. Conclusion and limitations | 0.35 page |
+| References (30–35 sources) | 1.00 page |
+| **Total** | **6.00 pages** |
 
-## Planned contributions (claims contingent on evidence)
-1. A reproducible audit of identifier fields, duplicate rows and feature-signature collisions in UAVIDS-2025.
-2. A three-protocol evaluation comparing conventional row split, feature-signature group isolation, and de-duplication after removing FlowID.
-3. A resource-aware benchmark of compact classical models using consistent evaluation partitions.
-4. A careful discussion of what results on a simulation-generated dataset do and do not establish.
+This is a planning budget, not a guarantee: actual pagination depends on the target venue's template, font, margins, tables and reference style. Adjust section lengths after selecting the venue.
 
-## Outline
-1. Introduction and motivation
-2. Related work and evaluation gap
-3. Dataset provenance and feature audit
-4. Leakage and duplicate-aware split protocols
-5. Models and computational measurement
-6. Experimental setup
-7. Results and analysis
-8. Threats to validity and limitations
-9. Conclusion
+## Core contribution
+A protocol-focused empirical comparison of row-stratified, predictor-signature-group-held-out and deduplicated evaluation on UAVIDS-2025, explicitly separating an identifier-only leakage diagnostic from valid IDS features and reporting both predictive quality and computational cost.
 
-## Tables and figures
-- Dataset schema, class frequencies and identifier/constant-column audit.
-- Duplicate and predictor-signature overlap audit.
-- Protocol-by-protocol model metrics.
-- Per-class precision, recall and F1.
-- Confusion matrices.
-- Model size and inference-latency comparison.
-- FlowID-only leakage diagnostic, clearly separated from valid model comparison.
+## Required results before drafting claims
+1. Verify the source schema, licence, class semantics and download hash.
+2. Execute all evaluation protocols and inspect split integrity.
+3. Report per-class metrics and confusion matrices, not just accuracy.
+4. Verify model latency and file size with hardware/software context.
+5. Discuss the limits of this single simulation-generated benchmark; do not imply physical UAV validation.
+6. Complete a reference audit: each item must exist, bibliographic metadata must match its DOI/publisher record, and each citation must support the sentence where it appears.
 
-Do not write values into any table until generated from the experiment artefacts. Report the exact CSV SHA-256, Python and library versions, seed and runner hardware. CI latency is a reproducibility reference, not a real-UAV edge benchmark.
+## Reference strategy
+Build a focused reference set across: UAV communication/security threat models; UAV IDS datasets and benchmark papers; machine-learning IDS evaluation; data leakage and duplicate-aware validation; group-based validation; class-imbalance-aware metrics; and lightweight/edge IDS deployment. Prioritize original peer-reviewed studies, authoritative standards and dataset provenance. Avoid padding the bibliography with weakly related citations.
 
-## Publication checklist
-Verify the official INDIACom 2027 author template, track selection, page limits and submission steps. Confirm special-session paper routing with the organisers. Obtain author confirmation for names, affiliations, contributions, conflicts and funding. Confirm the current IEEE technical sponsorship / publication conditions; do not promise indexing.
+## Drafting status
+Do not write a results section until the experiment artefacts are generated and independently checked. The six-page and 30-reference constraints are mandatory for the final manuscript.

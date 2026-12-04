@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the archived version on Zenodo after its DOI is minted."
+title: "Duplicate-Aware Evaluation of Machine-Learning Baselines for UAV Network Intrusion Detection"
+type: software
+authors:
+  - family-names: Soni
+    given-names: Laxmi Narayan
+version: 1.0.0
+date-released: 2026-12-04
+url: "https://github.com/lnsoni205/uav-network-intrusion-detection"
+abstract: >-
+  Reproducible dataset audit and duplicate-aware evaluation of machine-learning
+  baselines for UAV network intrusion detection using the UAVIDS-2025 benchmark.
+  The software implements row-stratified, predictor-signature-group-held-out,
+  and deduplicated evaluation protocols, repeated-seed comparisons, and
+  exploratory paired statistical analysis.
+keywords:
+  - UAV security
+  - intrusion detection
+  - machine learning
+  - data leakage
+  - reproducibility

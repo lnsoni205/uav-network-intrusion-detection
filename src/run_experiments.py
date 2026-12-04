@@ -295,8 +295,13 @@ def statistical_analysis(frame: pd.DataFrame) -> dict:
                 diffs_fold2.append(d2)
             d1 = np.asarray(diffs_fold1, dtype=float)
             d2 = np.asarray(diffs_fold2, dtype=float)
-            numerator = float(np.mean(d1))
-            denominator = float(np.sqrt(np.mean((d1 - d2) ** 2) / len(d1)))
+            # Dietterich (1998): use the first fold difference as the
+            # numerator, not the mean across correlated repetitions.
+            # For each repetition, s_i^2 is the sum of squared deviations
+            # of its two fold differences from their within-repeat mean.
+            repeat_variances = (d1 - d2) ** 2 / 2.0
+            numerator = float(d1[0])
+            denominator = float(np.sqrt(np.mean(repeat_variances)))
             if denominator == 0:
                 t_stat, p_value = (0.0, 1.0) if numerator == 0 else (float(np.sign(numerator) * 1.0e12), 0.0)
             else:

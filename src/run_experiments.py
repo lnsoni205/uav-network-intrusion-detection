@@ -135,7 +135,7 @@ def build_models(seed: int = SEED):
         ),
         "HistGradientBoosting": HistGradientBoostingClassifier(
             max_iter=150, learning_rate=0.08, max_leaf_nodes=31,
-            l2_regularization=0.1, random_state=SEED
+            l2_regularization=0.1, random_state=seed
         ),
     }
 

@@ -1,12 +1,28 @@
-# Leakage-Aware and Resource-Efficient Intrusion Detection for UAV Networks
+# Duplicate-Aware Evaluation of UAV Network Intrusion Detection
 
-Research code for a reproducible investigation of lightweight intrusion detection in UAV communication networks.
+A reproducible research study examining identifier leakage, duplicate-record overlap and the resource cost of compact machine-learning baselines on the UAVIDS-2025 benchmark.
 
-## Research objective
-Study data leakage and duplicate-record bias; compare compact classifiers with transparent baselines; evaluate per-class predictive performance and computational cost. Any generalization claim must be supported by independent groups/domains in the verified dataset.
+## Research question
+How much do identifier-based shortcuts and repeated feature records influence conventional row-level evaluation, and how do compact classifiers compare when identical predictor signatures are kept in a single partition?
 
-## Status
-Initial research scaffold. Dataset provenance, schema, split policy, trained models and empirical results are not yet verified or completed. No performance result is claimed.
+## Current status
+- [x] Repository scaffold and experimental protocol
+- [x] Independent source-CSV structural audit
+- [x] Dataset download and validation workflow
+- [x] Three evaluation protocols implemented
+- [ ] Automated experiment run completed and artefacts reviewed
+- [ ] Literature review and manuscript finalization
+- [ ] Author verification and conference submission
+
+No new model result or publication claim is asserted until the automated run completes and the generated artefacts have been reviewed.
+
+## Experimental design
+1. Conventional stratified row-level 80:20 split.
+2. Stratified group-held-out evaluation, keeping identical predictor signatures together even when labels conflict.
+3. Exact de-duplication after excluding FlowID, followed by stratified 80:20 evaluation.
+4. A FlowID-only decision-tree probe is reported separately as an invalid-feature leakage diagnostic, never as an IDS model.
+
+Models: majority dummy, logistic regression, decision tree, random forest, and histogram gradient boosting. Metrics include macro-F1, balanced accuracy, per-class scores, fitting time, batch inference latency, and serialized model size.
 
 ## Quick start
 ```bash
@@ -15,22 +31,19 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python -m src.cli --help
+python -m src.run_experiments
 ```
 
-## Planned workflow
-1. Verify dataset source, paper, licence, version, schema and official split guidance.
-2. Inspect missing values, duplicates, identifiers, label distribution and leakage risks.
-3. Choose group-aware/time-aware splits when supported by metadata.
-4. Fit preprocessing only on training data.
-5. Compare baselines and compact models on identical partitions.
-6. Report macro-F1, balanced accuracy, per-class scores, confusion matrix, model size and hardware-qualified inference latency.
-7. Save seeds, configurations, environment details, split manifests and raw metrics.
+The pipeline downloads UAVIDS-2025 from Zenodo to `data/raw/`. Dataset files are excluded from Git. Outputs are written to `outputs/latest/`.
 
-## Candidate datasets
-UAVIDS-2025 and UAV-NIDD are candidates for investigation only. Their original documentation, availability, licensing, feature schema and suitability must be verified before use. This repository does not redistribute dataset files.
+## Dataset
+UAVIDS-2025, DOI: [10.5281/zenodo.15336998](https://doi.org/10.5281/zenodo.15336998), by Qingli Zeng, Abdalrahman Bashir and Farid Nait-Abdesselam. The dataset is simulation-generated using NS-3.24. See [dataset card](docs/DATASET_CARD.md).
 
-## Ethical reporting
-Do not fabricate measurements, data, citations or DOI records. Do not claim edge deployment from desktop-only tests. Keep raw/licensed data out of Git unless redistribution is expressly permitted. Indexing and publisher DOI assignment are determined by the publisher/conference.
+## Main research sources
+- Zeng et al., 2025, UAVIDS-2025 benchmark, DOI: [10.1109/CNS66487.2025.11194990](https://doi.org/10.1109/CNS66487.2025.11194990).
+- El-Shekheby and Gamal, 2026, *A Unified ML Pipeline for Multiclass Intrusion Detection Across Enterprise Network and UAV Traffic*, DOI: [10.3390/jcp6060193](https://doi.org/10.3390/jcp6060193).
 
-See [experiment protocol](docs/EXPERIMENT_PROTOCOL.md) and [manuscript plan](docs/MANUSCRIPT_PLAN.md).
+See [literature gap analysis](docs/LITERATURE_GAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [manuscript plan](docs/MANUSCRIPT_PLAN.md).
+
+## Reproducibility and integrity
+Do not fabricate measurements, citations or DOI records. Do not claim physical UAV or edge-hardware deployment from a hosted CI runner. Report the dataset hash and machine/software environment with every run. Results should not be generalized beyond this simulated benchmark without external validation.

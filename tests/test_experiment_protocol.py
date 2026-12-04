@@ -12,6 +12,7 @@ from src.run_experiments import (
     feature_signature_groups,
     load_and_validate,
     make_splits,
+    make_5x2_splits,
     statistical_analysis,
 )
 
@@ -113,20 +114,38 @@ def test_make_splits_accepts_distinct_reproducible_seeds():
         )
 
 
-def test_statistical_analysis_reports_paired_tests_and_holm_adjustment():
+def test_five_by_two_splits_keep_predictor_groups_disjoint():
+    frame = tiny_frame()
+    splits = make_5x2_splits(frame, seed=42)
+    assert len(splits) == 6
+    for protocol, part, train_idx, test_idx, grouped, fold in splits:
+        assert fold in (1, 2)
+        if grouped:
+            train = set(feature_signature_groups(part.iloc[train_idx]))
+            test = set(feature_signature_groups(part.iloc[test_idx]))
+            assert train.isdisjoint(test)
+
+
+def test_statistical_analysis_reports_5x2cv_tests_and_holm_adjustment():
     rows = []
-    for seed in range(10):
-        for protocol, offset in [
-            ("row_stratified", 0.02),
-            ("duplicate_group_heldout", 0.01),
-            ("deduplicated_stratified", 0.00),
-        ]:
-            rows.append({
-                "seed": seed, "protocol": protocol, "model": "ClassifierA",
-                "macro_f1": 0.80 + seed * 0.001 + offset,
-            })
+    protocols = [
+        "row_stratified_5x2cv",
+        "predictor_group_heldout_5x2cv",
+        "deduplicated_5x2cv",
+    ]
+    models = ["DummyMostFrequent", "LogisticRegression", "DecisionTree",
+              "RandomForest", "HistGradientBoosting"]
+    for repeat in range(1, 6):
+        for fold in (1, 2):
+            for protocol in protocols:
+                for idx, model in enumerate(models):
+                    rows.append({
+                        "repeat": repeat, "fold": fold, "protocol": protocol,
+                        "model": model,
+                        "accuracy": 0.70 + idx * 0.03 + repeat * 0.001 + fold * 0.0001,
+                    })
     result = statistical_analysis(pd.DataFrame(rows))
-    assert result["multiple_comparison_correction"].startswith("Holm-Bonferroni")
-    assert len(result["comparisons"]) == 3
-    assert all(x["n_paired_seeds"] == 10 for x in result["comparisons"])
+    assert result["method"] == "Dietterich 5x2cv paired t-test"
+    assert len(result["comparisons"]) == 12
+    assert all(x["n_repetitions"] == 5 for x in result["comparisons"])
     assert all("p_value_holm" in x for x in result["comparisons"])

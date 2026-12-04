@@ -74,3 +74,25 @@ def test_load_and_validate_rejects_missing_schema(tmp_path):
     pd.DataFrame({"label": ["normal"]}).to_csv(path, index=False)
     with pytest.raises(ValueError, match="schema mismatch"):
         load_and_validate(path)
+
+def test_predictor_signature_ignores_flow_and_endpoint_identifiers():
+    frame = tiny_frame()
+    altered = frame.iloc[[0]].copy()
+    altered.loc[:, "FlowID"] = "different-flow"
+    altered.loc[:, "SrcAddr"] = "10.9.9.9"
+    altered.loc[:, "SrcPort"] = 54321
+    altered.loc[:, "DstAddr"] = "10.8.8.8"
+    altered.loc[:, "DstPort"] = 443
+    altered.loc[:, TARGET] = "sybil"
+    combined = pd.concat([frame.iloc[[0]], altered], ignore_index=True)
+    signatures = feature_signature_groups(combined)
+    assert signatures.iloc[0] == signatures.iloc[1]
+
+
+def test_grouped_split_has_no_operational_predictor_overlap():
+    frame = tiny_frame()
+    _, part, train_idx, test_idx, grouped = make_splits(frame)[1]
+    assert grouped is True
+    train = set(feature_signature_groups(part.iloc[train_idx]))
+    test = set(feature_signature_groups(part.iloc[test_idx]))
+    assert train.isdisjoint(test)

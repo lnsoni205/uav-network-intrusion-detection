@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import sys
 import time
@@ -49,12 +50,26 @@ def download_dataset(path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         request = urllib.request.Request(DATA_URL, headers={"User-Agent": "UAV-IDS-Research/1.0"})
-        with urllib.request.urlopen(request, timeout=120) as response, path.open("wb") as out:
-            while True:
-                chunk = response.read(1024 * 1024)
-                if not chunk:
-                    break
-                out.write(chunk)
+        temporary = path.with_suffix(path.suffix + ".part")
+        last_error = None
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(request, timeout=180) as response, temporary.open("wb") as out:
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                os.replace(temporary, path)
+                last_error = None
+                break
+            except Exception as exc:
+                last_error = exc
+                temporary.unlink(missing_ok=True)
+                if attempt < 5:
+                    time.sleep(min(15 * (2 ** attempt), 120))
+        if last_error is not None:
+            raise RuntimeError(f"Dataset download failed after six attempts: {last_error}") from last_error
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     return digest
 

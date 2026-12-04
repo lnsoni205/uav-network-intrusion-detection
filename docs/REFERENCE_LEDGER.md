@@ -46,8 +46,11 @@ This is a curated working bibliography. DOI strings below were checked against p
 34. “Network intrusion detection system: A systematic study of machine learning and deep learning approaches,” *Transactions on Emerging Telecommunications Technologies*, 2020. DOI: [10.1002/ett.4150](https://doi.org/10.1002/ett.4150).
 35. N. Moustafa, E. Adi, B. Turnbull, and J. Hu, “A New Threat Intelligence Scheme for Safeguarding Industry 4.0 Systems,” *IEEE Access*, vol. 6, pp. 32910–32924, 2018. DOI: [10.1109/ACCESS.2018.2844794](https://doi.org/10.1109/ACCESS.2018.2844794).
 
+36. T. G. Dietterich, “Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms,” *Neural Computation*, vol. 10, no. 7, pp. 1895–1923, 1998. DOI: [10.1162/089976698300017197](https://doi.org/10.1162/089976698300017197).
+37. C. Nadeau and Y. Bengio, “Inference for the Generalization Error,” *Machine Learning*, vol. 52, no. 3, pp. 239–281, 2003. DOI: [10.1023/A:1024068626366](https://doi.org/10.1023/A:1024068626366).
+
 ## Curation notes
 
-- Entries 1–35 have DOI/publisher or established institutional metadata surfaced during the search. The final bibliography still requires a last metadata and relevance audit before submission.
+- Entries 1–37 have DOI/publisher or established institutional metadata surfaced during the search. The final bibliography still requires a last metadata and relevance audit before submission.
 - Entries 2 and 25 are dataset records, not peer-reviewed articles; they are valid dataset citations but should not be counted as substitutes for the minimum scholarly article/conference-paper references if the target venue expects scholarly literature.
 - The final paper should cite the original UAVIDS-2025 dataset paper and its dataset record, plus primary UAV IDS studies and evaluation-methodology sources. Use broad surveys sparingly because the six-page limit is tight.

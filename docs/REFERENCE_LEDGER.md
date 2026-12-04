@@ -16,7 +16,7 @@ This is a curated working bibliography. DOI strings below were checked against p
 10. F. Tlili, S. Ayed, and L. Chaari Fourati, “Exhaustive distributed intrusion detection system for UAVs attacks detection and security enforcement (E-DIDS),” *Computers & Security*, vol. 142, article 103878, 2024. DOI: [10.1016/j.cose.2024.103878](https://doi.org/10.1016/j.cose.2024.103878).
 11. J.-P. Condomines, R. Zhang, and N. Larrieu, “Network intrusion detection system for UAV ad-hoc communication: From methodology design to real test validation,” *Ad Hoc Networks*, vol. 90, article 101759, 2019. DOI: [10.1016/j.adhoc.2018.09.004](https://doi.org/10.1016/j.adhoc.2018.09.004).
 12. Q. Abu Al-Haija and A. Al Badawi, “High-performance intrusion detection system for networked UAVs via deep learning,” *Neural Computing and Applications*, vol. 34, pp. 10885–10900, 2022. DOI: [10.1007/s00521-022-07015-9](https://doi.org/10.1007/s00521-022-07015-9).
-13. O. Bouhamed, O. Bouachir, M. Aloqaily, and I. Al Ridhawi, “Lightweight IDS for UAV Networks: A Periodic Deep Reinforcement Learning-based Approach,” *2021 IFIP/IEEE International Symposium on Integrated Network Management*, 2021. DOI: [10.1109/INM 2021 conference DOI to verify](https://ieeexplore.ieee.org/document/9463947).
+13. J. Medhi, R. Liu, Q. Wang, and X. Chen, “A lightweight and efficient intrusion detection system (IDS) for unmanned aerial vehicles,” *Neural Computing and Applications*, vol. 37, pp. 15819–15836, 2025. DOI: [10.1007/s00521-025-11276-5](https://doi.org/10.1007/s00521-025-11276-5).
 14. A. Allouch et al., “MAVSec: Securing the MAVLink Protocol for Ardupilot/PX4 Unmanned Aerial Systems,” *2019 15th International Wireless Communications & Mobile Computing Conference*, 2019. DOI: [10.1109/IWCMC.2019.8766667](https://doi.org/10.1109/IWCMC.2019.8766667).
 15. “Security analysis of drones systems: Attacks, limitations, and recommendations,” *Internet of Things*, vol. 11, article 100218, 2020. DOI: [10.1016/j.iot.2020.100218](https://doi.org/10.1016/j.iot.2020.100218).
 16. A. B. Mohammed, L. Chaari Fourati, and A. M. Fakhrudeen, “Comprehensive systematic review of intelligent approaches in UAV-based intrusion detection, blockchain, and network security,” *Computer Networks*, 2023. DOI: [10.1016/j.comnet.2023.110140](https://doi.org/10.1016/j.comnet.2023.110140).
@@ -48,7 +48,6 @@ This is a curated working bibliography. DOI strings below were checked against p
 
 ## Curation notes
 
-- Entries 1–12 and 14–35 have DOI/publisher or established institutional metadata surfaced during the search.
-- Entry 13 has a DOI placeholder intentionally flagged: the IEEE record is located, but the DOI string must be retrieved from the publisher before it can be treated as verified. Do not cite this entry in the submitted paper until corrected.
+- Entries 1–35 have DOI/publisher or established institutional metadata surfaced during the search. The final bibliography still requires a last metadata and relevance audit before submission.
 - Entries 2 and 25 are dataset records, not peer-reviewed articles; they are valid dataset citations but should not be counted as substitutes for the minimum scholarly article/conference-paper references if the target venue expects scholarly literature.
 - The final paper should cite the original UAVIDS-2025 dataset paper and its dataset record, plus primary UAV IDS studies and evaluation-methodology sources. Use broad surveys sparingly because the six-page limit is tight.

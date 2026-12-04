@@ -10,6 +10,8 @@ How much do identifier-based shortcuts and repeated feature records influence co
 - [x] Independent source-CSV structural audit
 - [x] Dataset download and validation workflow
 - [x] Three evaluation protocols implemented
+- [x] Unit tests for signature grouping, deduplication and schema validation
+- [x] CI quality gate added
 - [ ] Automated experiment run completed and artefacts reviewed
 - [ ] Literature review and manuscript finalization
 - [ ] Author verification and conference submission
@@ -27,14 +29,18 @@ Models: majority dummy, logistic regression, decision tree, random forest, and h
 ## Quick start
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # Linux/macOS: source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+python -m pytest -q
 python -m src.run_experiments
 ```
 
 The pipeline downloads UAVIDS-2025 from Zenodo to `data/raw/`. Dataset files are excluded from Git. Outputs are written to `outputs/latest/`.
+
+## Continuous integration
+GitHub Actions runs compilation and unit tests on pushes and pull requests. Full dataset experiments are run on pushes to `main` and manual workflow dispatches; pull requests do not trigger expensive dataset downloads.
 
 ## Dataset
 UAVIDS-2025, DOI: [10.5281/zenodo.15336998](https://doi.org/10.5281/zenodo.15336998), by Qingli Zeng, Abdalrahman Bashir and Farid Nait-Abdesselam. The dataset is simulation-generated using NS-3.24. See [dataset card](docs/DATASET_CARD.md).

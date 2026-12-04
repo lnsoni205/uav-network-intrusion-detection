@@ -25,3 +25,12 @@ Potential tests include feature-group ablation, identifier removal, reduced trai
 
 ## Reproducibility
 Store config, seed, versions, data hash, split manifest, logs, metrics and model artifacts. Keep raw/licensed data out of Git unless permitted.
+
+
+## Repeated-seed statistical analysis (revision 2026-12-04)
+
+The automated evaluation now repeats all three protocols over ten fixed seeds:
+11, 21, 31, 42, 52, 63, 73, 84, 95, 106.
+This produces 10 × 3 × 5 = 150 model fits. The same seed is paired across the three protocols. The workflow exports per-seed scores, mean/standard deviation/median aggregates, and paired two-sided Wilcoxon signed-rank comparisons for macro-F1. Holm-Bonferroni correction is applied across the 15 model-by-protocol-pair tests.
+
+The inferential analysis is explicitly exploratory: all splits are resamples from one fixed benchmark CSV and their test partitions overlap. These p-values do not constitute independent-dataset replication or scenario-level generalization. No claim of confirmatory statistical significance is justified without independent scenario/capture units or an external dataset. The 42-seed model files and confusion matrices are retained as representative artifacts; all per-seed metric records are retained.

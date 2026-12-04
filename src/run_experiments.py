@@ -131,7 +131,7 @@ def build_models(seed: int = SEED):
         ),
         "RandomForest": RandomForestClassifier(
             n_estimators=200, max_depth=20, min_samples_leaf=1,
-            class_weight="balanced_subsample", n_jobs=-1, random_state=SEED
+            class_weight="balanced_subsample", n_jobs=-1, random_state=seed
         ),
         "HistGradientBoosting": HistGradientBoostingClassifier(
             max_iter=150, learning_rate=0.08, max_leaf_nodes=31,

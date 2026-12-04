@@ -11,6 +11,7 @@ How much do identifier-based shortcuts and repeated feature records influence co
 - [x] Dataset download and validation workflow
 - [x] Three evaluation protocols implemented
 - [x] Unit tests for signature grouping, deduplication and schema validation
+- [x] Predictor grouping corrected to use exactly the 16 operational model features
 - [x] CI quality gate added
 - [x] Initial automated experiment run completed; preliminary artefacts reviewed
 - [x] Six-page manuscript plan and minimum 30-reference requirement defined
@@ -50,7 +51,7 @@ UAVIDS-2025, DOI: [10.5281/zenodo.15336998](https://doi.org/10.5281/zenodo.15336
 - Zeng et al., 2025, UAVIDS-2025 benchmark, DOI: [10.1109/CNS66487.2025.11194990](https://doi.org/10.1109/CNS66487.2025.11194990).
 - El-Shekheby and Gamal, 2026, *A Unified ML Pipeline for Multiclass Intrusion Detection Across Enterprise Network and UAV Traffic*, DOI: [10.3390/jcp6060193](https://doi.org/10.3390/jcp6060193).
 
-See [preliminary experiment results](docs/PRELIMINARY_RESULTS.md), [literature gap analysis](docs/LITERATURE_GAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [manuscript plan](docs/MANUSCRIPT_PLAN.md). The final manuscript is constrained to six pages maximum and at least 30 verified scholarly references.
+See [preliminary experiment results](docs/PRELIMINARY_RESULTS.md), [reference ledger (35 sources)](docs/REFERENCE_LEDGER.md), [literature gap analysis](docs/LITERATURE_GAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [manuscript plan](docs/MANUSCRIPT_PLAN.md). The final manuscript is constrained to six pages maximum and at least 30 verified scholarly references.
 
 ## Reproducibility and integrity
 Do not fabricate measurements, citations or DOI records. Do not claim physical UAV or edge-hardware deployment from a hosted CI runner. Report the dataset hash and machine/software environment with every run. Results should not be generalized beyond this simulated benchmark without external validation.

@@ -75,8 +75,10 @@ def duplicate_signature_groups(df: pd.DataFrame) -> pd.Series:
 
 
 def feature_signature_groups(df: pd.DataFrame) -> pd.Series:
-    # Keep identical predictor vectors together even if labels conflict.
-    signature = df.drop(columns=["FlowID", TARGET])
+    # Group on exactly the operational model inputs, not endpoint identifiers.
+    # This prevents the same predictor vector crossing train/test even when
+    # SrcAddr, ports, FlowID, or labels differ.
+    signature = df[FEATURES]
     return pd.util.hash_pandas_object(signature, index=False).astype("uint64")
 
 

@@ -14,6 +14,9 @@ How much do identifier-based shortcuts and repeated feature records influence co
 - [x] Three evaluation protocols implemented
 - [x] Unit tests for signature grouping, deduplication and schema validation
 - [x] Predictor grouping corrected to use exactly the 16 operational model features
+- [x] Ten-seed repeated evaluation and paired statistical analysis implemented (150 fits planned per complete run)
+- [x] Holm-Bonferroni correction and explicit resampling-dependence caveat added
+- [x] `CITATION.cff` added for future Zenodo software archival
 - [x] CI quality gate passed
 - [x] Corrected full experiment run completed successfully (15 model-protocol fits)
 - [x] Corrected results, class-wise metrics and computational costs documented
@@ -72,6 +75,9 @@ UAVIDS-2025, DOI: [10.5281/zenodo.15336998](https://doi.org/10.5281/zenodo.15336
 - [Literature gap analysis](docs/LITERATURE_GAP.md)
 - [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md)
 - [Manuscript plan](docs/MANUSCRIPT_PLAN.md)
+
+## Software citation and DOI
+A `CITATION.cff` file is included. The repository is currently private, so Zenodo GitHub integration cannot archive it until the owner makes it public, authorizes Zenodo, and enables the repository. No code DOI is claimed until Zenodo publishes the release archive.
 
 ## Reproducibility and integrity
 

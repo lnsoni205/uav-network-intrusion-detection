@@ -27,10 +27,11 @@ Potential tests include feature-group ablation, identifier removal, reduced trai
 Store config, seed, versions, data hash, split manifest, logs, metrics and model artifacts. Keep raw/licensed data out of Git unless permitted.
 
 
+
 ## Repeated-seed statistical analysis (revision 2026-12-04)
 
-The automated evaluation now repeats all three protocols over ten fixed seeds:
-11, 21, 31, 42, 52, 63, 73, 84, 95, 106.
-This produces 10 × 3 × 5 = 150 model fits. The same seed is paired across the three protocols. The workflow exports per-seed scores, mean/standard deviation/median aggregates, and paired two-sided Wilcoxon signed-rank comparisons for macro-F1. Holm-Bonferroni correction is applied across the 15 model-by-protocol-pair tests.
+The evaluation uses five repetitions of two-fold cross-validation (5×2 CV) for each protocol: conventional stratified row splitting, predictor-signature-group-held-out splitting, and exact deduplication followed by stratified splitting. Five fixed repetition seeds are used: 11, 21, 31, 42, and 52. Each repetition produces two folds per protocol. With five classifiers, the complete design contains 5 repetitions × 2 folds × 3 protocols × 5 classifiers = 150 model fits.
 
-The inferential analysis is explicitly exploratory: all splits are resamples from one fixed benchmark CSV and their test partitions overlap. These p-values do not constitute independent-dataset replication or scenario-level generalization. No claim of confirmatory statistical significance is justified without independent scenario/capture units or an external dataset. The 42-seed model files and confusion matrices are retained as representative artifacts; all per-seed metric records are retained.
+Per-fold metrics are retained and mean, standard deviation, and median are reported. Within each protocol, the reference classifier (histogram gradient boosting) is compared with the other four classifiers using Dietterich's 5×2 CV paired t-test on classification error (1 − accuracy). Holm-Bonferroni correction is applied across the 12 planned comparisons (four classifier comparisons × three protocols).
+
+The 5×2 CV test compares classifiers on matched folds within a protocol. It does not test whether the three evaluation protocols are equivalent; cross-protocol differences are descriptive. Results remain limited to one simulation-generated benchmark and do not establish independent scenario, real-flight, or external-dataset generalization.
